@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>ABAP의 정석 게시판</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- 전체 스타일 - 정석 테마 적용 --- */
+        :root {
+            --primary-color: #FF6868; 
+            --accent-color: #C0C0C0;  
+            --text-color: #333;
+            --border-color: #c0c0c0;
+            --bg-color: #f4f4f4;      
+            --paper-color: #ffffff;   
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif; 
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center; 
+        }
+
+        /* --- 메인 제목 --- */
+        h1 {
+            font-family: 'Noto Serif KR', serif; 
+            font-weight: 900;
+            font-size: 3em;
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        }
+        
+        h1::after {
+            content: '';
+            display: block;
+            width: 150px;
+            height: 4px;
+            background-color: var(--accent-color);
+            margin: 10px auto;
+        }
+
+        /* --- 공통 섹션 스타일 (크기 확대) --- */
+        section {
+            background-color: var(--paper-color);
+            width: 100%;
+            max-width: 1460px; 
+            padding: 40px;
+            border-radius: 8px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+            margin-bottom: 30px;
+            box-sizing: border-box; 
+        }
+
+        .hidden { display: none !important; }
+
+        h2 {
+            font-family: 'Noto Serif KR', serif;
+            font-weight: 700;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        /* --- (1) 목록 화면 스타일 --- */
+        #board-list-view > div:first-child {
+            display: flex;
+            justify-content: flex-end; 
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* 검색창과 검색 버튼 너비/줄바꿈 문제 해결 */
+        #search-input {
+            width: 300px; /* 100% 대신 고정 크기 부여 */
+            margin-bottom: 0; /* 아래 여백 제거 */
+        }
+
+        #search-btn {
+            white-space: nowrap; /* 글씨 세로로 안 깨지게 줄바꿈 방지 */
+            min-width: 80px;
+        }
+
+        /* 테이블 스타일 */
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            border-top: 3px solid var(--primary-color); 
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: var(--primary-color);
+            font-weight: 700;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        td {
+            padding: 15px; 
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover td {
+            background-color: #f1f8ff; 
+        }
+
+        .post-title {
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .post-title:hover {
+            color: var(--primary-color);
+            text-decoration: underline;
+        }
+
+        /* --- (2) 상세 조회 화면 스타일 --- */
+        #detail-content {
+            white-space: pre-wrap;
+            padding: 20px;
+            background-color: #fafafa;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            font-family: 'Noto Sans KR', sans-serif;
+            line-height: 1.8; 
+            margin: 20px 0;
+            font-size: 1.05em; 
+        }
+        
+        #detail-author {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        /* --- (3) 작성/수정 화면 스타일 --- */
+        input[type="text"], select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 1em;
+        }
+        
+        input[type="text"]:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 5px rgba(0,64,152,0.2);
+        }
+
+        textarea {
+            resize: vertical; 
+        }
+
+        /* --- 버튼 스타일 --- */
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: 'Noto Sans KR', sans-serif;
+            transition: background-color 0.2s; 
+        }
+
+        #go-write-btn, #save-btn, #search-btn {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        #go-write-btn:hover, #save-btn:hover, #search-btn:hover {
+            background-color: #002d6b;
+        }
+
+        #go-list-from-detail-btn, #cancel-write-btn {
+            background-color: #e0e0e0;
+            color: var(--text-color);
+        }
+
+        #go-list-from-detail-btn:hover, #cancel-write-btn:hover {
+            background-color: #d0d0d0;
+        }
+
+        #delete-btn {
+            background-color: #dc3545;
+            color: white;
+            float: right; 
+        }
+        
+        #delete-btn:hover {
+            background-color: #a71d2a;
+        }
+
+        #edit-btn {
+            background-color: #f1c40f;
+            color: var(--background-color);
+            margin-left: 10px;
+        }
+
+        #edit-btn:hover {
+            background-color: #f39c12;
+        }
+
+    </style>
+</head>
+<body>
+    <h1>ABAP의 정석</h1>
+
+    <section id="board-list-view">
+        <div>
+            <input type="text" id="search-input" placeholder="제목 또는 작성자 검색">
+            <button id="search-btn">검색</button>
+        </div>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>분류</th>
+                    <th>제목(메소드/FM)</th>
+                    <th>작성자</th>
+                    <th>작성일</th>
+                </tr>
+            </thead>
+            <tbody id="post-list-body">
+                </tbody>
+        </table>
+        <button id="go-write-btn" style="margin-top: 15px;">글쓰기</button>
+    </section>
+
+    <section id="board-detail-view" class="hidden">
+        <h2 id="detail-title">제목</h2>
+        <p><strong>분류:</strong> <span id="detail-category"></span> | <strong>작성자:</strong> <span id="detail-author"></span></p>
+        <hr>
+        <div id="detail-content"></div>
+        <hr>
+        <button id="go-list-from-detail-btn">목록으로</button>
+        <button id="edit-btn">수정</button>
+        <button id="delete-btn">삭제</button>
+    </section>
+
+    <section id="board-write-view" class="hidden">
+        <h2 id="write-view-title">게시글 작성</h2>
+        <select id="write-category">
+            <option value="Class">Class</option>
+            <option value="Function Module">Function Module</option>
+        </select><br>
+        <input type="text" id="write-title" placeholder="제목 (예: CL_SALV_TABLE => FACTORY)"><br>
+        <input type="text" id="write-author" placeholder="작성자" value="SCOPE팀"><br>
+        <textarea id="write-content" rows="15" placeholder="내용을 입력하세요."></textarea><br>
+        <button id="save-btn">저장</button>
+        <button id="cancel-write-btn">취소</button>
+    </section>
+
+    <script src="app.js"></script>
+</body>
+</html>
